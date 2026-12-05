@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CIA-3 DevOps Mini Project Report</title>
+  <style>
+    @page { size: A4; margin: 16mm 15mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: #1e293b;
+      line-height: 1.48;
+      font-size: 10.5pt;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 18px;
+    }
+    h1 { font-size: 18pt; margin: 0 0 4px; color: #0f172a; }
+    .meta { color: #475569; font-size: 9.5pt; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #0ea5e9; }
+    .meta a { color: #0284c7; text-decoration: none; }
+    h2 { font-size: 12.5pt; margin: 16px 0 8px; color: #0f172a; border-left: 3.5px solid #0ea5e9; padding-left: 8px; }
+    h3 { font-size: 10.8pt; margin: 12px 0 6px; color: #1e293b; }
+    p { margin: 6px 0; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 8.2pt;
+      line-height: 1.4;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.2pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+    code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9pt; }
+    .figure { margin: 10px 0 14px; page-break-inside: avoid; }
+    .figure img {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      display: block;
+    }
+    .caption { font-size: 8.5pt; color: #475569; margin-top: 4px; text-align: center; }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <h1>CIA-3 DevOps Mini Project Report</h1>
+  <div class="meta">
+    <strong>Project:</strong> PulseOps — End-to-End CI/CD, Kubernetes &amp; Monitoring Pipeline &nbsp;|&nbsp;
+    <strong>Date:</strong> December 4, 2026<br/>
+    <strong>GitHub Repository:</strong> <a href="https://github.com/samarsubhash/pulseops-devops-cia3">https://github.com/samarsubhash/pulseops-devops-cia3</a>
+  </div>
+
+  <h2>1. Objective &amp; Architecture</h2>
+  <p>
+    Implement an end-to-end DevOps mini project integrating automated CI/CD (GitHub Actions), containerization (Docker),
+    multi-node Kubernetes orchestration, and real-time observability (Prometheus &amp; Grafana).
+  </p>
+  <pre>GitHub Push (main)
+  └──► GitHub Actions (.github/workflows/ci-cd.yml)
+         ├── 1. Lint &amp; Unit Tests (node --check, node --test)
+         ├── 2. Docker Build &amp; Push (ghcr.io/samarsubhash/pulseops-app)
+         └── 3. Manifest Validation (kubeconform) &amp; K8s Rollout
+                │
+                ▼
+       Kubernetes Cluster (3 Nodes: control-plane + 2 workers, v1.36.1)
+         ├── Namespace: devops-project
+         │     ├── Deployment: pulseops-app (3 replicas, RollingUpdate, probes)
+         │     ├── ConfigMap: pulseops-config
+         │     ├── Service: pulseops-service (NodePort :30080)
+         │     └── HPA: pulseops-hpa (2–5 replicas @ 75% CPU)
+         └── Namespace: monitoring
+               ├── Prometheus v2.55.1 (RBAC pod discovery, NodePort :30090)
+               └── Grafana 11.3.0 (Provisioned dashboard, NodePort :30300)</pre>
+
+  <h2>2. Implementation Stack</h2>
+  <table>
+    <thead>
+      <tr><th>Layer</th><th>Tooling &amp; Files</th><th>Key Details</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Application</strong></td>
+        <td>Node.js 22, Express, <code>prom-client</code><br/>(<code>app/src/server.js</code>)</td>
+        <td>Task CRUD API (<code>/api/tasks</code>), UI (<code>/</code>), liveness/readiness probes (<code>/healthz</code>, <code>/readyz</code>), Prometheus metrics (<code>/metrics</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Testing &amp; Image</strong></td>
+        <td><code>node:test</code> (5/5 passing), <code>node:22-alpine</code><br/>(<code>app/test/server.test.js</code>, <code>app/Dockerfile</code>)</td>
+        <td>API &amp; metrics integration tests; lightweight non-root Alpine container with <code>HEALTHCHECK</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>CI/CD</strong></td>
+        <td>GitHub Actions<br/>(<code>.github/workflows/ci-cd.yml</code>)</td>
+        <td>Runs lint + tests, pushes tagged image to GHCR, validates all K8s/monitoring YAMLs with <code>kubeconform</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Kubernetes</strong></td>
+        <td>Docker Desktop 3-Node Cluster<br/>(<code>k8s/*.yaml</code>)</td>
+        <td>3 replicas with zero-downtime <code>RollingUpdate</code>, ConfigMap injection, NodePort service, and CPU HPA.</td>
+      </tr>
+      <tr>
+        <td><strong>Monitoring</strong></td>
+        <td>Prometheus v2.55.1 &amp; Grafana 11.3.0<br/>(<code>monitoring/*.yaml</code>)</td>
+        <td>RBAC Kubernetes pod auto-discovery (5s interval) + pre-provisioned 8-panel Grafana dashboard.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <h2>3. Verification &amp; Screenshots</h2>
+
+  <div class="figure">
+    <h3>3.1 CI/CD Pipeline Execution (GitHub Actions)</h3>
+    <img src="screenshots/04-github-actions-cicd.png" alt="GitHub Actions CI/CD Pipeline" />
+    <div class="caption">Figure 1: GitHub Actions Run #47278088003 — Lint &amp; Unit Tests (10s), Docker Build &amp; Push to GHCR (27s), and Kubeconform Validation (14s) all succeeded.</div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <h3>3.2 Multi-Node Kubernetes Cluster Status</h3>
+  <pre>NAME                    STATUS   ROLES           AGE   VERSION
+desktop-control-plane   Ready    control-plane   25m   v1.36.1
+desktop-worker          Ready    &lt;none&gt;          24m   v1.36.1
+desktop-worker2         Ready    &lt;none&gt;          24m   v1.36.1
+
+NAMESPACE        NAME                               READY   STATUS    RESTARTS   NODE
+devops-project   pod/pulseops-app-6fcc5d784f-kzz44  1/1     Running   0          desktop-worker2
+devops-project   pod/pulseops-app-6fcc5d784f-nbjms  1/1     Running   1          desktop-worker
+devops-project   pod/pulseops-app-6fcc5d784f-pqd2k  1/1     Running   0          desktop-worker2
+monitoring       pod/prometheus-664c75b7f5-545gz    1/1     Running   0          desktop-worker2
+monitoring       pod/grafana-5659d7699-f7qlk        1/1     Running   0          desktop-worker</pre>
+
+  <div class="figure">
+    <h3>3.3 Live Application UI on Kubernetes</h3>
+    <img src="screenshots/01-pulseops-app-ui.png" alt="PulseOps Microservice UI" />
+    <div class="caption">Figure 2: PulseOps dashboard served by Kubernetes pod <code>pulseops-app-6fcc5d784f-kzz44</code> showing live telemetry and task operations.</div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <div class="figure">
+    <h3>3.4 Prometheus Service Discovery &amp; Targets</h3>
+    <img src="screenshots/02-prometheus-targets.png" alt="Prometheus Targets" />
+    <div class="caption">Figure 3: Prometheus dynamically discovering all 3 <code>pulseops-app</code> pods via Kubernetes annotations (5/5 active targets UP).</div>
+  </div>
+
+  <div class="figure">
+    <h3>3.5 Grafana Monitoring Dashboard</h3>
+    <img src="screenshots/03-grafana-dashboard.png" alt="Grafana Dashboard" />
+    <div class="caption">Figure 4: Provisioned Grafana dashboard showing 3 running pods, 1,092 HTTP requests, P95 latency, CPU rate, and pod RSS memory.</div>
+  </div>
+
+  <h2>4. Conclusion</h2>
+  <p>
+    The project demonstrates a complete, working DevOps lifecycle from source commit and automated GitHub Actions CI/CD
+    to multi-node Kubernetes deployment and real-time Prometheus/Grafana observability.
+  </p>
+</body>
+</html>

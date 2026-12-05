@@ -1,0 +1,18 @@
+{
+  "name": "pulseops-app",
+  "version": "1.0.0",
+  "description": "Cloud-native task and service health microservice with Prometheus metrics",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "lint": "node --check src/server.js && node --check test/server.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "prom-client": "^15.1.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

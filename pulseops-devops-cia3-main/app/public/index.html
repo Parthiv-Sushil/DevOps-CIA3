@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseOps | Cloud-Native DevOps Microservice</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 20px;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-group h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .title-group p { color: var(--muted); font-size: 0.9rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 1.15rem; font-weight: 600; margin-top: 6px; color: var(--accent); word-break: break-all; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .panel-header h2 { font-size: 1.1rem; }
+    .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin-left: 14px;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .links a:hover { background: rgba(56, 189, 248, 0.1); }
+    form.add-task {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    input, select, button {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+    input { flex: 1; min-width: 220px; }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .task-title { font-weight: 500; }
+    .task-meta { font-size: 0.78rem; color: var(--muted); }
+    .task-actions { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .pill.done { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+    .pill.in-progress { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .pill.pending { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+    .btn-sm {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+    .btn-sm:hover { color: var(--text); border-color: var(--accent); }
+    .btn-del:hover { color: var(--red); border-color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>PulseOps Microservice</h1>
+        <p>CI/CD + Kubernetes + Prometheus &amp; Grafana End-to-End Pipeline</p>
+      </div>
+      <div class="badge"><span class="dot"></span> Healthy &amp; Instrumented</div>
+    </header>
+
+    <section class="grid">
+      <div class="stat-card">
+        <div class="stat-label">Serving Pod</div>
+        <div class="stat-value" id="pod">loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Environment</div>
+        <div class="stat-value" id="env">loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Version</div>
+        <div class="stat-value" id="version">loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Uptime / RSS</div>
+        <div class="stat-value" id="uptime">loading...</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Pipeline Operations &amp; Task Tracker</h2>
+        <div class="links">
+          <a href="/healthz" target="_blank">/healthz</a>
+          <a href="/readyz" target="_blank">/readyz</a>
+          <a href="/metrics" target="_blank">/metrics</a>
+        </div>
+      </div>
+
+      <form class="add-task" id="taskForm">
+        <input type="text" id="taskTitle" placeholder="Add a deployment or verification task..." required />
+        <select id="taskEnv">
+          <option value="production">production</option>
+          <option value="staging">staging</option>
+          <option value="monitoring">monitoring</option>
+        </select>
+        <button type="submit">Add Task</button>
+      </form>
+
+      <div class="task-list" id="taskList"></div>
+    </section>
+  </div>
+
+  <script>
+    async function loadInfo() {
+      const res = await fetch('/api/info');
+      const data = await res.json();
+      document.getElementById('pod').textContent = data.pod;
+      document.getElementById('env').textContent = data.environment;
+      document.getElementById('version').textContent = 'v' + data.version;
+      document.getElementById('uptime').textContent = `${data.uptimeSeconds}s / ${data.memoryMB} MB`;
+    }
+
+    async function loadTasks() {
+      const res = await fetch('/api/tasks');
+      const data = await res.json();
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      data.tasks.forEach((t) => {
+        const row = document.createElement('div');
+        row.className = 'task-item';
+        row.innerHTML = `
+          <div>
+            <div class="task-title">${escapeHtml(t.title)}</div>
+            <div class="task-meta">ID #${t.id} &middot; env: ${escapeHtml(t.env)}</div>
+          </div>
+          <div class="task-actions">
+            <span class="pill ${t.status}">${t.status}</span>
+            <button class="btn-sm" onclick="cycleStatus(${t.id}, '${t.status}')">Next State</button>
+            <button class="btn-sm btn-del" onclick="deleteTask(${t.id})">Delete</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function cycleStatus(id, current) {
+      const order = ['pending', 'in-progress', 'done'];
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      await fetch(`/api/tasks/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: next }),
+      });
+      await loadTasks();
+    }
+
+    async function deleteTask(id) {
+      await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      await loadTasks();
+    }
+
+    document.getElementById('taskForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('taskTitle');
+      const envSelect = document.getElementById('taskEnv');
+      await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: titleInput.value, env: envSelect.value }),
+      });
+      titleInput.value = '';
+      await loadTasks();
+    });
+
+    loadInfo();
+    loadTasks();
+    setInterval(loadInfo, 5000);
+  </script>
+</body>
+</html>
